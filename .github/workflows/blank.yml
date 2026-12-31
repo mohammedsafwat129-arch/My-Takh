@@ -15,13 +15,16 @@ jobs:
 
       - name: Unzip project
         run: |
-          unzip -o "My-Take--main.zip" -d project_src
-          # لو الملفات جوه مجلد فرعي ينقلها لمكانها الصحيح
-          if [ -f "project_src/build_apk.sh" ]; then
-            cp -r project_src/* .
-          else
-            SUB=$(find project_src -name "build_apk.sh" -printf "%h\n" | head -n 1)
-            cp -r "$SUB"/* .
+          ZIP_FILE=$(find . -maxdepth 2 -name "*.zip" | head -n 1)
+          if [ -n "$ZIP_FILE" ]; then
+            echo "Found zip: $ZIP_FILE"
+            unzip -o "$ZIP_FILE" -d project_src
+            if [ -f "project_src/build_apk.sh" ]; then
+              cp -r project_src/* .
+            else
+              SUB=$(find project_src -name "build_apk.sh" -printf "%h\n" | head -n 1)
+              cp -r "$SUB"/* .
+            fi
           fi
 
       - name: Set up JDK 11
@@ -48,6 +51,3 @@ jobs:
         with:
           name: mahami-tasks-apk
           path: build/mahami-tasks-v2.4.apk
-
-
-
