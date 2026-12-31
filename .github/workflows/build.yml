@@ -1,0 +1,15 @@
+      - name: Unzip project
+        run: |
+          ZIP_FILE=$(find . -maxdepth 1 -name "*.zip" | head -n 1)
+          if [ -n "$ZIP_FILE" ]; then
+            echo "Found zip file: $ZIP_FILE"
+            unzip -o "$ZIP_FILE" -d project_src
+            if [ -f "project_src/build_apk.sh" ]; then
+              cp -r project_src/* .
+            else
+              SUB=$(find project_src -name "build_apk.sh" -printf "%h\n" | head -n 1)
+              cp -r "$SUB"/* .
+            fi
+          else
+            echo "No zip file found, using existing files."
+          fi
